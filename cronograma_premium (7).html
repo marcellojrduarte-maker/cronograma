@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workspace — Analista Judiciário</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:        #06080d;
+  --surface:   #0b0e15;
+  --card:      #0f1219;
+  --border:    rgba(255,255,255,0.07);
+  --border-hi: rgba(255,255,255,0.16);
+  --t1: #f3f4f9;
+  --t2: #a3a8c2;
+  --t3: #7e83a8;
+  --track:     rgba(255,255,255,.08);
+  --hairline:  rgba(255,255,255,.06);
+  --checkbox-b: rgba(255,255,255,.22);
+  --sidebar-bg: rgba(9,11,18,0.92);
+  --scrollbar: rgba(255,255,255,.14);
+  --shadow:    rgba(0,0,0,.32);
+  --shadow-hi: rgba(0,0,0,.45);
+  --card-shadow: transparent;
+  --badge-bg:  rgba(255,255,255,.09);
+  --badge-bd:  rgba(255,255,255,.16);
+  --badge-fg:  #cdd1e6;
+  --check-mark:#06080d;
+  --display: 'Fraunces', Georgia, serif;
+  --ui:      'Syne', sans-serif;
+  --mono:    'JetBrains Mono', monospace;
+  --r:  12px;
+  --rs: 8px;
+  --sw: 272px;
+}
+
+/* ════════════════ LIGHT THEME ════════════════ */
+html[data-theme="light"]{
+  --bg:        #eef0f5;
+  --surface:   #ffffff;
+  --card:      #ffffff;
+  --border:    rgba(20,22,40,0.18);
+  --border-hi: rgba(20,22,40,0.32);
+  --t1: #1a1c28;
+  --t2: #565b78;
+  --t3: #5a5f80;
+  --track:     rgba(20,22,40,.10);
+  --hairline:  rgba(20,22,40,.07);
+  --checkbox-b: rgba(20,22,40,.32);
+  --sidebar-bg: rgba(255,255,255,0.85);
+  --scrollbar: rgba(20,22,40,.18);
+  --shadow:    rgba(30,32,60,.10);
+  --shadow-hi: rgba(30,32,60,.16);
+  --card-shadow: rgba(30,32,60,.08);
+  --badge-bg:  rgba(20,22,40,.05);
+  --badge-bd:  rgba(20,22,40,.16);
+  --badge-fg:  #4a4f6b;
+  --check-mark:#ffffff;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--t1);
+  font-family:var(--ui);
+  display:flex;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  transition:background .25s ease,color .25s ease;
+}
+
+/* ── grain ── */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:.022;
+  pointer-events:none;
+  z-index:9999;
+}
+html[data-theme="light"] body::after{opacity:.012;}
+
+/* ── ambient light ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% -5%,  rgba(79,70,229,.07) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 45% at 85% 105%, rgba(6,182,212,.045) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50%  50%, rgba(99,102,241,.025) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+html[data-theme="light"] body::before{
+  background:
+    radial-gradient(ellipse 70% 55% at 15% -5%,  rgba(79,70,229,.05) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 45% at 85% 105%, rgba(6,182,212,.035) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50%  50%, rgba(99,102,241,.02) 0%, transparent 70%);
+}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:99px}
+
+/* ════════════════ SIDEBAR ════════════════ */
+#sidebar{
+  width:var(--sw);
+  height:100vh;
+  position:sticky;top:0;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--sidebar-bg);
+  backdrop-filter:blur(24px);
+  border-right:1px solid var(--border);
+  overflow-y:auto;overflow-x:hidden;
+  z-index:20;
+}
+
+.sb-header{
+  padding:26px 20px 22px;
+  border-bottom:1px solid var(--border);
+}
+
+.sb-brand{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:20px;
+}
+.sb-brand>div:nth-child(2){flex:1;}
+
+.theme-toggle{
+  width:28px;height:28px;flex-shrink:0;
+  border-radius:8px;border:1px solid var(--border);
+  background:var(--surface);color:var(--t2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.theme-toggle:hover{border-color:var(--border-hi);color:var(--t1);}
+
+.sb-gem{
+  width:28px;height:28px;
+  border-radius:8px;
+  background:linear-gradient(135deg,#4f46e5 0%,#06b6d4 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+  box-shadow:0 0 16px rgba(79,70,229,.35), inset 0 1px 0 rgba(255,255,255,.15);
+}
+
+.sb-label{
+  font-size:11px;font-weight:600;
+  letter-spacing:.13em;text-transform:uppercase;
+  color:var(--t2);line-height:1;margin-bottom:3px;
+}
+.sb-title{
+  font-size:15px;font-weight:700;
+  color:var(--t1);letter-spacing:-.01em;
+}
+
+/* ring meter */
+.sb-meter{display:flex;align-items:center;gap:12px;}
+.sb-arc{position:relative;width:42px;height:42px;flex-shrink:0;}
+.sb-arc svg{transform:rotate(-90deg);}
+.sb-arc-num{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--t1);
+}
+.sb-meter-copy{}
+.sb-meter-main{font-size:12.5px;font-weight:600;color:var(--t1);line-height:1.25;}
+.sb-meter-sub{font-size:10.5px;font-family:var(--mono);color:var(--t2);margin-top:3px;}
+
+/* nav */
+.sb-nav{padding:12px 12px 20px;flex:1;}
+
+.sb-group-label{
+  font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--t2);padding:10px 6px 5px;display:block;
+}
+
+.sb-divider{height:1px;background:var(--border);margin:6px 0;}
+
+.ni{
+  display:flex;align-items:center;gap:10px;
+  width:100%;padding:9px 10px;
+  border-radius:var(--rs);border:none;cursor:pointer;
+  text-align:left;font-family:var(--ui);
+  font-size:14px;font-weight:500;
+  color:var(--t2);background:transparent;
+  transition:background .12s,color .12s;
+  position:relative;overflow:hidden;
+  white-space:nowrap;
+}
+.ni:hover{background:var(--hairline);color:var(--t1);}
+.ni.active{background:var(--track);color:var(--t1);}
+.ni.active::before{
+  content:'';position:absolute;left:0;top:22%;bottom:22%;
+  width:2px;border-radius:99px;
+  background:var(--ac,#818cf8);
+  box-shadow:0 0 6px var(--ac,#818cf8);
+}
+.ni-icon{font-size:15px;flex-shrink:0;}
+.ni-name{flex:1;overflow:hidden;text-overflow:ellipsis;}
+.ni-pct{
+  font-size:10.5px;font-family:var(--mono);font-weight:600;
+  color:var(--t2);flex-shrink:0;
+  transition:color .15s;
+}
+.ni.active .ni-pct{color:var(--ac,#818cf8);}
+
+/* ════════════════ MAIN ════════════════ */
+#main{
+  flex:1;overflow-y:auto;
+  padding:48px 60px 80px;
+  position:relative;z-index:1;
+  max-width:1180px;
+}
+
+.page{display:none;}
+.page.active{
+  display:block;
+  animation:fadein .18s ease;
+}
+@keyframes fadein{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;transform:none;}
+}
+
+/* ── page header ── */
+.ph{margin-bottom:40px;}
+.ph-eye{
+  font-size:9.5px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;
+  color:var(--t3);margin-bottom:8px;
+}
+.ph-title{
+  font-family:var(--display);
+  font-size:32px;font-weight:300;
+  font-style:italic;
+  letter-spacing:-.02em;
+  color:var(--t1);line-height:1.1;
+  margin-bottom:8px;
+}
+.ph-sub{
+  font-size:13px;color:var(--t2);
+  font-weight:400;line-height:1.55;
+  max-width:520px;
+}
+
+/* ════════════════ CRONOGRAMA ════════════════ */
+.week{display:flex;flex-direction:column;gap:8px;margin-bottom:44px;}
+
+.day-row{
+  display:flex;
+  align-items:stretch;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+  transition:border-color .16s,box-shadow .16s;
+}
+.day-row:hover{
+  border-color:var(--border-hi);
+  box-shadow:0 4px 32px var(--shadow);
+}
+
+.day-meta{
+  width:72px;flex-shrink:0;
+  padding:20px 0;text-align:center;
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.day-wd{
+  font-size:8.5px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--t3);margin-bottom:4px;
+}
+.day-n{
+  font-family:var(--mono);font-size:19px;font-weight:600;
+  color:var(--t1);line-height:1;
+}
+
+.day-chips{
+  display:flex;
+  flex:1;
+  padding:10px 12px;
+  gap:10px;
+  align-items:stretch;
+}
+
+.chip{
+  display:flex;align-items:center;gap:14px;
+  padding:20px 26px;
+  border-radius:9px;
+  border:1px solid;
+  cursor:pointer;font-family:var(--ui);
+  text-align:left;
+  flex:1;
+  min-width:0;
+  transition:transform .16s,box-shadow .16s,filter .16s;
+  position:relative;overflow:hidden;
+}
+.chip::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,rgba(255,255,255,.07) 0%,transparent 55%);
+  pointer-events:none;
+}
+.chip::after{
+  content:'';position:absolute;
+  bottom:-30px;right:-30px;
+  width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+.chip:hover{transform:translateY(-2px);box-shadow:0 10px 32px var(--shadow-hi);filter:brightness(1.1);}
+.chip-icon{font-size:20px;flex-shrink:0;}
+.chip-body{flex:1;}
+.chip-name{font-size:13px;font-weight:700;line-height:1.3;letter-spacing:-.01em;}
+.chip-meta{font-size:10.5px;font-weight:600;font-family:var(--mono);color:var(--t1);opacity:.78;margin-top:3px;}
+
+/* overview */
+.sec-label{
+  font-size:9.5px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--t3);margin-bottom:12px;
+}
+.ov-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(185px,1fr));
+  gap:7px;
+}
+.ov-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rs);padding:12px 14px;
+  cursor:pointer;transition:border-color .15s;
+}
+.ov-item:hover{border-color:var(--border-hi);}
+.ov-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.ov-name{font-size:11px;color:var(--t2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:115px;}
+.ov-pct{font-size:10px;font-family:var(--mono);font-weight:600;flex-shrink:0;}
+.ov-bar{height:2px;background:var(--track);border-radius:99px;}
+.ov-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+/* ════════════════ PROGRESSO ════════════════ */
+.prog-hero{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:28px 32px;margin-bottom:24px;
+  display:flex;align-items:center;gap:28px;
+  position:relative;overflow:hidden;
+}
+.prog-hero::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:220px;height:220px;
+  background:radial-gradient(circle,rgba(79,70,229,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-ring{position:relative;width:72px;height:72px;flex-shrink:0;}
+.hero-ring svg{transform:rotate(-90deg);}
+.hero-ring-num{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:13px;font-weight:600;color:var(--t1);
+}
+.hero-copy{}
+.hero-eye{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:4px;}
+.hero-big{
+  font-family:var(--display);font-size:40px;font-weight:300;font-style:italic;
+  letter-spacing:-.03em;line-height:1;
+  background:linear-gradient(135deg,#a5b4fc 0%,#67e8f9 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-count{font-size:11px;color:var(--t3);font-family:var(--mono);margin-top:6px;}
+
+.prog-list{display:flex;flex-direction:column;gap:6px;}
+.prog-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rs);padding:14px 18px;
+  cursor:pointer;transition:border-color .15s,transform .15s;
+}
+.prog-item:hover{border-color:var(--border-hi);transform:translateX(3px);}
+.prog-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.prog-left{display:flex;align-items:center;gap:10px;}
+.prog-icon{font-size:15px;}
+.prog-name{font-size:13px;font-weight:500;color:var(--t1);}
+.prog-right{display:flex;align-items:center;gap:10px;}
+.prog-count{font-size:10px;font-family:var(--mono);color:var(--t3);}
+.prog-pct{font-size:12px;font-family:var(--mono);font-weight:600;}
+.prog-bar{height:2px;background:var(--track);border-radius:99px;}
+.prog-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+/* ════════════════ SUBJECT PAGE ════════════════ */
+.subj-hd{margin-bottom:32px;}
+.subj-eye{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:8px;}
+.subj-row{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.subj-gem{
+  width:42px;height:42px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;flex-shrink:0;border:1px solid;
+}
+.subj-title{
+  font-family:var(--display);
+  font-size:26px;font-weight:300;font-style:italic;
+  letter-spacing:-.02em;color:var(--t1);line-height:1.15;
+}
+.subj-pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.spill{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:99px;font-size:11px;color:var(--t2);
+}
+.spill-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.spill strong{font-weight:600;color:var(--t1);font-family:var(--mono);font-size:11px;}
+.subj-track{height:2px;background:var(--track);border-radius:99px;overflow:hidden;}
+.subj-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+/* topics */
+.topics-lbl{
+  font-size:11px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--t2);margin-bottom:10px;
+}
+.topics{display:flex;flex-direction:column;gap:5px;margin-bottom:28px;}
+
+.tc{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 18px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);cursor:pointer;
+  box-shadow:0 1px 2px var(--card-shadow,transparent);
+  transition:border-color .15s,background .15s,transform .12s,box-shadow .15s;
+  position:relative;overflow:hidden;
+}
+.tc::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:2px;border-radius:0 2px 2px 0;
+  background:var(--cc,transparent);
+  opacity:0;transition:opacity .2s;
+}
+.tc:hover{border-color:var(--border-hi);box-shadow:0 2px 8px var(--card-shadow,transparent);}
+.tc:hover::before{opacity:.6;}
+.tc.done{
+  background:var(--hairline);
+  border-color:var(--border);
+  box-shadow:none;
+}
+.tc.done::before{opacity:.3;}
+
+/* circular checkbox */
+.tc-cb{
+  width:20px;height:20px;border-radius:50%;
+  border:1.5px solid var(--checkbox-b);
+  flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s,background .2s,box-shadow .25s;
+  position:relative;
+}
+.tc-cb::after{
+  content:'';
+  position:absolute;inset:-5px;border-radius:50%;
+  background:var(--cc,transparent);opacity:0;
+  transition:opacity .2s;
+}
+.tc:hover .tc-cb::after{opacity:.06;}
+.tc-cb.on{
+  border-color:var(--cc);
+  background:var(--cc);
+  box-shadow:0 0 12px color-mix(in srgb,var(--cc) 40%,transparent);
+}
+.tc-cb svg{display:none;}
+.tc-cb.on svg{display:block;}
+
+/* topic text */
+.tc-body{flex:1;min-width:0;}
+.tc-name{
+  font-size:13px;font-weight:450;
+  color:var(--t1);line-height:1.5;
+  transition:color .15s;
+}
+.tc.done .tc-name{color:var(--t3);text-decoration-line:line-through;text-decoration-color:var(--t3);}
+.tc-refs{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap;}
+
+/* BADGES — readable, intentional */
+.badge{
+  font-size:10px;font-family:var(--mono);font-weight:500;
+  color:var(--badge-fg);
+  background:var(--badge-bg);
+  border:1px solid var(--badge-bd);
+  border-radius:5px;padding:2px 8px;
+  white-space:nowrap;letter-spacing:.01em;
+  transition:color .15s;
+}
+.badge.law{
+  color:#3b82f6;
+  background:rgba(59,130,246,.1);
+  border-color:rgba(59,130,246,.25);
+}
+html[data-theme="light"] .badge.law{color:#2563eb;}
+.tc.done .badge{color:var(--t3);background:var(--hairline);border-color:var(--border);}
+.tc-done-lbl{
+  font-size:9.5px;font-family:var(--mono);font-weight:500;
+  opacity:0;transition:opacity .2s;margin-left:2px;
+}
+.tc.done .tc-done-lbl{opacity:1;}
+
+/* notes */
+.notes{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+}
+.notes-top{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.notes-icon{font-size:14px;opacity:.6;}
+.notes-lbl{
+  font-size:11px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--t2);
+}
+.notes-ta{
+  width:100%;min-height:112px;
+  background:transparent;border:none;
+  padding:18px;
+  color:var(--t1);font-size:15px;font-family:var(--ui);
+  line-height:1.7;outline:none;resize:vertical;
+}
+.notes-ta::placeholder{color:var(--t2);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-header">
+    <div class="sb-brand">
+      <div class="sb-gem">⚡</div>
+      <div>
+        <div class="sb-label">Concurso TJ</div>
+        <div class="sb-title">Workspace</div>
+      </div>
+      <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema claro/escuro">
+        <span id="themeIcon">☾</span>
+      </button>
+    </div>
+
+    <div class="sb-meter">
+      <div class="sb-arc">
+        <svg viewBox="0 0 42 42" width="42" height="42">
+          <circle cx="21" cy="21" r="17" fill="none" stroke="var(--track)" stroke-width="3"/>
+          <circle id="globalRing" cx="21" cy="21" r="17" fill="none"
+            stroke="url(#sbg)" stroke-width="3" stroke-linecap="round"
+            stroke-dasharray="0 106.8"/>
+          <defs>
+            <linearGradient id="sbg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="sb-arc-num" id="gPct">0</div>
+      </div>
+      <div class="sb-meter-copy">
+        <div class="sb-meter-main">Progresso geral</div>
+        <div class="sb-meter-sub" id="gFrac">0 / 0 tópicos</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <button class="ni active" id="nav-cronograma" onclick="go('cronograma')" style="--ac:#818cf8">
+      <span class="ni-icon">◈</span><span class="ni-name">Cronograma</span>
+    </button>
+    <button class="ni" id="nav-progresso" onclick="go('progresso')" style="--ac:#22d3ee">
+      <span class="ni-icon">◉</span><span class="ni-name">Progresso</span>
+    </button>
+    <div class="sb-divider"></div>
+    <span class="sb-group-label">Matérias</span>
+    <div id="subNav"></div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+  <section id="page-cronograma" class="page active">
+    <div class="ph">
+      <div class="ph-eye">Plano Semanal</div>
+      <h1 class="ph-title">Cronograma</h1>
+      <p class="ph-sub">Cinco dias de estudo focado — duas matérias por sessão.</p>
+    </div>
+    <div class="week" id="daycards"></div>
+    <div class="sec-label">Visão geral</div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </section>
+
+  <section id="page-progresso" class="page">
+    <div class="ph">
+      <div class="ph-eye">Acompanhamento</div>
+      <h1 class="ph-title">Progresso</h1>
+      <p class="ph-sub">Evolução em tempo real por matéria.</p>
+    </div>
+    <div class="prog-hero">
+      <div class="hero-ring">
+        <svg viewBox="0 0 72 72" width="72" height="72">
+          <circle cx="36" cy="36" r="30" fill="none" stroke="var(--track)" stroke-width="5"/>
+          <circle id="heroArc" cx="36" cy="36" r="30" fill="none"
+            stroke="url(#hg)" stroke-width="5" stroke-linecap="round"
+            stroke-dasharray="0 188.5"/>
+          <defs>
+            <linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a5b4fc"/>
+              <stop offset="100%" stop-color="#67e8f9"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="hero-ring-num" id="heroNum">0</div>
+      </div>
+      <div class="hero-copy">
+        <div class="hero-eye">Conclusão total</div>
+        <div class="hero-big" id="heroPct">0%</div>
+        <div class="hero-count" id="heroCount">0 de 0 tópicos</div>
+      </div>
+    </div>
+    <div class="prog-list" id="progList"></div>
+  </section>
+
+  <div id="subPages"></div>
+</main>
+
+<script>
+const granMapping={"p1":["1",""],"p2":["1.21",""],"p3":["2",""],"p4":["1.22",""],"p5":["4.7",""],"p6":["5.5",""],"p7":["5.14",""],"p8":["5.6",""],"p9":["5.8 e 5.9",""],"p10":["1.24",""],"l1":["2",""],"l2":["2.3",""],"l3":["2.4",""],"l4":["2.6",""],"l5":["5.2 e 5.3",""],"l6":["5 e 7",""],"l7":["3.2",""],"l8":["4.5",""],"l9":["4.1",""],"l10":["2.7 e 3.5",""],"c1":["1.8","CF"],"c2":["3","CF Arts. 1º ao 4º"],"c3":["4.2","CF Art. 5º"],"c4":["4.4, 4.5 e 4.6","CF Arts. 6º ao 17"],"c5":["5","CF Arts. 18 ao 43"],"c6":["6.2","CF Arts. 44 ao 75"],"c7":["6.3","CF Arts. 76 ao 91"],"c8":["6.4","CF Arts. 92 ao 126"],"c9":["6.5","CF Arts. 127 ao 135"],"a1":["1","CF Arts. 37 ao 43"],"a2":["6",""],"a3":["5","Lei 8.112/90 · CF Art. 37"],"a4":["4",""],"a5":["2","CF Art. 37"],"a6":["11","CF Art. 37 §6º"],"a7":["10","Lei 8.987/95"],"a8":["3",""],"a9":["12 e 13","Lei 8.429/92"],"a10":["7 e 8","Lei 14.133/2021 · Lei 9.784/99"],"cv1":["1","Arts. 1º ao 19 LINDB"],"cv2":["3.1","Arts. 1º ao 39 CC"],"cv3":["3.2","Arts. 40 ao 78 CC"],"cv4":["4","Arts. 79 ao 103 CC"],"cv5":["5.1","Arts. 104 ao 232 CC"],"cv6":["5.2","Arts. 104 ao 184 CC"],"cv7":["5.3","Arts. 185 ao 188 CC"],"cv8":["5.4","Arts. 189 ao 211 CC"],"cv9":["5.5","Arts. 212 ao 232 CC"],"cv10":["7 e 8","Arts. 421 ao 853 CC"],"pc1":["1, 2 e 3","CPC Arts. 1º ao 20"],"pc2":["4","CPC Arts. 21 ao 69"],"pc3":["5","CPC Arts. 70 ao 187"],"pc4":["7","CPC Arts. 119 ao 138"],"pc5":["8","CPC Arts. 188 ao 283"],"pc6":["9","CPC Arts. 294 ao 311"],"pc7":["14","CPC Arts. 319 ao 512"],"pc8":["14, 15 e 16","CPC Arts. 369 ao 512"],"pc9":["21","CPC Arts. 994 ao 1044"],"pc10":["19, 23, 24 e 25","CPC Arts. 771 ao 925"],"pn1":["3","CP Arts. 1º ao 12"],"pn2":["4","CP Arts. 1º ao 12"],"pn3":["5","CP Arts. 13 ao 28"],"pn4":["6, 7 e 8","CP Arts. 29 ao 75"],"pn5":["9","CP Arts. 107 ao 120"],"pn6":["27","CP Arts. 289 ao 311"],"pn7":["28","CP Arts. 312 ao 359"],"pn8":["32","Lei 13.869/2019"],"pn9":["32","Lei 9.613/1998"],"pn10":["32","Lei 14.133/2021"],"pp1":["1","CPP Arts. 1º ao 6º"],"pp2":["2","CPP Arts. 4º ao 23"],"pp3":["3","CPP Arts. 24 ao 62"],"pp4":["4","CPP Arts. 69 ao 91"],"pp5":["5","CPP Arts. 155 ao 250"],"pp6":["6 e 7","CPP Arts. 282 ao 350"],"pp7":["11","CPP Arts. 394 ao 497"],"pp8":["13 e 14","CPP Arts. 563 ao 667"],"pp9":["15","Lei 7.210/84"],"pp10":["19","Lei 9.099/95"],"i1":["1.7",""],"i2":["7",""],"i3":["6.1",""],"i4":["6.1 e 4.8",""],"i5":["3 e 5",""],"i6":["2",""],"i7":["5",""],"i8":["3.7",""],"i9":["9",""],"i10":["10","Lei 13.709/2018"]};
+
+/* THEME */
+const lightColorMap={
+  "#6ee7b7":"#067a56", "#a78bfa":"#6638e0", "#f87171":"#c92c2c",
+  "#38bdf8":"#0072ad", "#34d399":"#077a4c", "#fb923c":"#ad5305",
+  "#e879f9":"#a01db8", "#f472b6":"#c2227a", "#fbbf24":"#946109",
+};
+function getTheme(){return localStorage.getItem('study_theme')||'dark';}
+function isLight(){return getTheme()==='light';}
+function subjColor(s){return isLight()?(lightColorMap[s.color]||s.color):s.color;}
+function applyTheme(){
+  const t=getTheme();
+  document.documentElement.setAttribute('data-theme',t);
+  const icon=document.getElementById('themeIcon');
+  if(icon)icon.textContent=t==='light'?'☀':'☾';
+}
+function toggleTheme(){
+  localStorage.setItem('study_theme',isLight()?'dark':'light');
+  applyTheme();
+  buildNav();buildSubjects();buildCron();buildProg();
+  go(currentPage||'cronograma');
+}
+applyTheme();
+
+const subjects=[
+  {id:"portugues",name:"Língua Portuguesa",icon:"📝",color:"#6ee7b7",topics:[
+    {id:"p1",name:"Compreensão e interpretação de textos de gêneros variados"},
+    {id:"p2",name:"Reconhecimento de tipos e gêneros textuais"},
+    {id:"p3",name:"Ortografia oficial: emprego das letras e acentuação gráfica"},
+    {id:"p4",name:"Coesão textual: referenciação, substituição e conectores"},
+    {id:"p5",name:"Emprego e correlação de tempos e modos verbais"},
+    {id:"p6",name:"Relações de coordenação e subordinação entre orações e termos"},
+    {id:"p7",name:"Pontuação"},
+    {id:"p8",name:"Concordância verbal e nominal"},
+    {id:"p9",name:"Crase e colocação dos pronomes átonos"},
+    {id:"p10",name:"Reescritura de frases: substituição, retextualização e formalidade"},
+  ]},
+  {id:"logico",name:"Raciocínio Lógico",icon:"🧠",color:"#a78bfa",topics:[
+    {id:"l1",name:"Lógica Proposicional"},{id:"l2",name:"Tabela Verdade"},
+    {id:"l3",name:"Equivalências Lógicas"},{id:"l4",name:"Lógica de Predicados"},
+    {id:"l5",name:"Sequências e Progressões"},{id:"l6",name:"Raciocínio Matemático"},
+    {id:"l7",name:"Conjuntos"},{id:"l8",name:"Probabilidade"},
+    {id:"l9",name:"Análise Combinatória"},{id:"l10",name:"Diagramas e Silogismos"},
+  ]},
+  {id:"constitucional",name:"Direito Constitucional",icon:"⚖️",color:"#f87171",topics:[
+    {id:"c1",name:"Aplicabilidade das normas constitucionais: eficácia plena, contida, limitada e programáticas"},
+    {id:"c2",name:"Princípios fundamentais da CF/88"},
+    {id:"c3",name:"Direitos e Deveres Individuais e Coletivos"},
+    {id:"c4",name:"Direitos Sociais, Nacionalidade e Direitos Políticos"},
+    {id:"c5",name:"Organização político-administrativa: União, estados, DF, municípios e territórios"},
+    {id:"c6",name:"Poder Legislativo: Congresso, Câmara, Senado, processo legislativo e fiscalização"},
+    {id:"c7",name:"Poder Executivo: Presidente, atribuições, responsabilidade e Ministros"},
+    {id:"c8",name:"Poder Judiciário: disposições gerais, órgãos, competências e CNJ"},
+    {id:"c9",name:"Funções essenciais à justiça: Ministério Público, Advocacia Pública e Defensoria"},
+  ]},
+  {id:"administrativo",name:"Direito Administrativo",icon:"🗂️",color:"#38bdf8",topics:[
+    {id:"a1",name:"Estado, governo e administração pública: conceitos"},
+    {id:"a2",name:"Ato administrativo: conceito, requisitos, atributos, extinção e decadência"},
+    {id:"a3",name:"Agentes públicos: espécies, cargo/emprego/função, estabilidade e PAD"},
+    {id:"a4",name:"Poderes da administração: hierárquico, disciplinar, regulamentar e de polícia"},
+    {id:"a5",name:"Regime jurídico-administrativo: princípios expressos e implícitos"},
+    {id:"a6",name:"Responsabilidade civil do Estado: teoria, excludentes e direito de regresso"},
+    {id:"a7",name:"Serviços públicos: conceito, delegação, concessão, permissão e autorização"},
+    {id:"a8",name:"Organização administrativa: autarquias, fundações, EP, SEM e terceiro setor"},
+    {id:"a9",name:"Controle da administração pública e Improbidade (Lei 8.429/92)"},
+    {id:"a10",name:"Licitações e contratos administrativos: Lei 14.133/2021 e processo administrativo (Lei 9.784/99)"},
+  ]},
+  {id:"civil",name:"Direito Civil",icon:"📋",color:"#34d399",topics:[
+    {id:"cv1",name:"LINDB: vigência, aplicação, interpretação, conflito no tempo e no espaço"},
+    {id:"cv2",name:"Pessoas naturais: personalidade, capacidade, direitos da personalidade, domicílio e ausência"},
+    {id:"cv3",name:"Pessoas jurídicas: constituição, extinção, desconsideração e responsabilidade"},
+    {id:"cv4",name:"Bens: classificação, corpóreos/incorpóreos, no comércio e fora do comércio"},
+    {id:"cv5",name:"Fato jurídico"},{id:"cv6",name:"Negócio jurídico: classificação, elementos, defeitos, invalidade e simulação"},
+    {id:"cv7",name:"Atos jurídicos lícitos e ilícitos"},{id:"cv8",name:"Prescrição e decadência"},
+    {id:"cv9",name:"Prova do fato jurídico"},
+    {id:"cv10",name:"Contratos: princípios, classificação, interpretação, extinção e espécies do CC"},
+  ]},
+  {id:"processualcivil",name:"Direito Processual Civil",icon:"⚒️",color:"#fb923c",topics:[
+    {id:"pc1",name:"Normas processuais civis, jurisdição e ação: conceito, condições e classificação"},
+    {id:"pc2",name:"Cooperação internacional e competência: disposições, modificação e incompetência"},
+    {id:"pc3",name:"Pressupostos processuais, preclusão e sujeitos do processo"},
+    {id:"pc4",name:"Intervenção de terceiros e auxiliares da justiça"},
+    {id:"pc5",name:"Atos processuais: forma, prazos, comunicação, nulidades e valor da causa"},
+    {id:"pc6",name:"Tutela provisória: urgência e disposições gerais"},
+    {id:"pc7",name:"Procedimento comum: petição inicial, contestação, saneamento e audiência"},
+    {id:"pc8",name:"Provas, sentença, coisa julgada e cumprimento de sentença"},
+    {id:"pc9",name:"Teoria geral dos recursos: apelação, agravo, embargos de declaração, STF e STJ"},
+    {id:"pc10",name:"Execução, mandado de segurança, ação popular, ACP e processo eletrônico (Lei 11.419/06)"},
+  ]},
+  {id:"penal",name:"Direito Penal",icon:"🔒",color:"#e879f9",topics:[
+    {id:"pn1",name:"Princípios aplicáveis ao Direito Penal"},
+    {id:"pn2",name:"Aplicação da lei penal: tempo, espaço, irretroatividade e conflito aparente de normas"},
+    {id:"pn3",name:"Ilicitude e culpabilidade"},{id:"pn4",name:"Concurso de pessoas, penas e ação penal"},
+    {id:"pn5",name:"Punibilidade, prescrição e extinção da punibilidade"},
+    {id:"pn6",name:"Crimes contra a fé pública"},{id:"pn7",name:"Crimes contra a Administração Pública"},
+    {id:"pn8",name:"Lei de Abuso de Autoridade (Lei 13.869/2019)"},
+    {id:"pn9",name:"Lavagem de dinheiro (Lei 9.613/1998)"},
+    {id:"pn10",name:"Crimes na licitação (Lei 14.133/2021) e responsabilidade fiscal (Lei 10.028/2000)"},
+  ]},
+  {id:"processualpenal",name:"Direito Processual Penal",icon:"🔏",color:"#f472b6",topics:[
+    {id:"pp1",name:"Sistemas, princípios e aplicação da lei processual penal"},
+    {id:"pp2",name:"Inquérito policial"},{id:"pp3",name:"Ação penal e ação civil ex delicto"},
+    {id:"pp4",name:"Jurisdição, competência e questões incidentes"},{id:"pp5",name:"Prova"},
+    {id:"pp6",name:"Prisão, medidas cautelares, liberdade provisória e prisão temporária (Lei 7.960/89)"},
+    {id:"pp7",name:"Procedimento comum e tribunal do júri"},
+    {id:"pp8",name:"Processos especiais, nulidades e recursos"},
+    {id:"pp9",name:"Habeas corpus e execução penal (Lei 7.210/84)"},
+    {id:"pp10",name:"Juizados Especiais (Lei 9.099/95) e normas procedimentais STJ/STF (Lei 8.038/90)"},
+  ]},
+  {id:"informatica",name:"Informática",icon:"💻",color:"#fbbf24",topics:[
+    {id:"i1",name:"Hardware: Componentes e Periféricos"},{id:"i2",name:"Sistemas Operacionais (Windows/Linux)"},
+    {id:"i3",name:"Pacote Office: Word e Excel"},{id:"i4",name:"Pacote Office: PowerPoint e Outlook"},
+    {id:"i5",name:"Internet: Navegadores e Segurança"},{id:"i6",name:"Redes de Computadores"},
+    {id:"i7",name:"Segurança da Informação"},{id:"i8",name:"Armazenamento em Nuvem"},
+    {id:"i9",name:"Conceitos de Banco de Dados"},{id:"i10",name:"Noções de Legislação Digital (LGPD)"},
+  ]},
+];
+
+const schedule=[
+  {date:"Segunda",subjects:["portugues","logico"]},
+  {date:"Terça",  subjects:["constitucional","administrativo"]},
+  {date:"Quarta", subjects:["civil","processualcivil"]},
+  {date:"Quinta", subjects:["penal","processualpenal"]},
+  {date:"Sexta",  subjects:["informatica"]},
+];
+
+let checked=JSON.parse(localStorage.getItem('study_checked')||'{}');
+let notes=JSON.parse(localStorage.getItem('study_notes')||'{}');
+function save(){
+  localStorage.setItem('study_checked',JSON.stringify(checked));
+  localStorage.setItem('study_notes',JSON.stringify(notes));
+}
+function pct(id){
+  const s=subjects.find(x=>x.id===id);
+  return s?Math.round(s.topics.filter(t=>checked[t.id]).length/s.topics.length*100):0;
+}
+function totalPct(){
+  const a=subjects.flatMap(s=>s.topics);
+  return Math.round(a.filter(t=>checked[t.id]).length/a.length*100);
+}
+function done(){return subjects.flatMap(s=>s.topics).filter(t=>checked[t.id]).length;}
+function total(){return subjects.flatMap(s=>s.topics).length;}
+function h2r(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return `rgba(${r},${g},${b},${a})`;}
+
+/* SIDEBAR */
+function buildNav(){
+  document.getElementById('subNav').innerHTML=subjects.map(s=>
+    `<button class="ni" id="nav-${s.id}" onclick="go('${s.id}')" style="--ac:${subjColor(s)}">
+      <span class="ni-icon">${s.icon}</span>
+      <span class="ni-name">${s.name}</span>
+      <span class="ni-pct" id="nipct-${s.id}" style="${pct(s.id)>0?'':'display:none'}">${pct(s.id)}%</span>
+    </button>`
+  ).join('');
+}
+
+/* CRONOGRAMA */
+function buildCron(){
+  document.getElementById('daycards').innerHTML=schedule.map((d,i)=>
+    `<div class="day-row">
+      <div class="day-meta">
+        <div class="day-wd">${d.date}</div>
+        <div class="day-n">0${i+1}</div>
+      </div>
+      <div class="day-chips">
+        ${d.subjects.map(sid=>{
+          const s=subjects.find(x=>x.id===sid);
+          return `<button class="chip" onclick="go('${sid}')"
+            style="background:linear-gradient(135deg,${h2r(subjColor(s),.18)} 0%,${h2r(subjColor(s),.07)} 100%);border-color:${h2r(subjColor(s),.35)};color:${subjColor(s)}">
+            <span class="chip-icon">${s.icon}</span>
+            <div class="chip-body">
+              <div class="chip-name">${s.name}</div>
+              <div class="chip-meta" id="chip-${sid}">${pct(sid)}% concluído</div>
+            </div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`
+  ).join('');
+
+  document.getElementById('ovGrid').innerHTML=subjects.map(s=>`
+    <div class="ov-item" onclick="go('${s.id}')">
+      <div class="ov-top">
+        <span class="ov-name">${s.icon} ${s.name.split(' ').slice(0,2).join(' ')}</span>
+        <span class="ov-pct" id="ovp-${s.id}" style="color:${subjColor(s)}">${pct(s.id)}%</span>
+      </div>
+      <div class="ov-bar"><div class="ov-fill" id="ovf-${s.id}" style="width:${pct(s.id)}%;background:${subjColor(s)}"></div></div>
+    </div>`
+  ).join('');
+}
+
+/* PROGRESS */
+function buildProg(){
+  document.getElementById('progList').innerHTML=subjects.map(s=>`
+    <div class="prog-item" id="prow-${s.id}" onclick="go('${s.id}')"
+      onmouseenter="this.style.borderColor='${h2r(subjColor(s),.28)}'"
+      onmouseleave="this.style.borderColor='var(--border)'">
+      <div class="prog-top">
+        <div class="prog-left">
+          <span class="prog-icon">${s.icon}</span>
+          <span class="prog-name">${s.name}</span>
+        </div>
+        <div class="prog-right">
+          <span class="prog-count" id="pc-${s.id}">${s.topics.filter(t=>checked[t.id]).length}/${s.topics.length}</span>
+          <span class="prog-pct" id="pp-${s.id}" style="color:${subjColor(s)}">${pct(s.id)}%</span>
+        </div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="pf-${s.id}" style="width:${pct(s.id)}%;background:${subjColor(s)}"></div></div>
+    </div>`
+  ).join('');
+}
+
+/* SUBJECT PAGES */
+function buildSubjects(){
+  document.getElementById('subPages').innerHTML=subjects.map(s=>`
+    <section id="page-${s.id}" class="page">
+      <div class="subj-hd">
+        <div class="subj-eye">Matéria</div>
+        <div class="subj-row">
+          <div class="subj-gem" style="background:${h2r(subjColor(s),.1)};border-color:${h2r(subjColor(s),.2)}">${s.icon}</div>
+          <h1 class="subj-title">${s.name}</h1>
+        </div>
+        <div class="subj-pills">
+          <div class="spill">
+            <div class="spill-dot" style="background:${subjColor(s)}"></div>
+            <span><strong id="spct-${s.id}" style="color:${subjColor(s)}">${pct(s.id)}%</strong> concluído</span>
+          </div>
+          <div class="spill">
+            <span><strong id="sdone-${s.id}">${s.topics.filter(t=>checked[t.id]).length}</strong> de ${s.topics.length} tópicos</span>
+          </div>
+        </div>
+        <div class="subj-track">
+          <div class="subj-fill" id="sb-${s.id}" style="width:${pct(s.id)}%;background:${subjColor(s)}"></div>
+        </div>
+      </div>
+
+      <div class="topics-lbl">Tópicos</div>
+      <div class="topics">
+        ${s.topics.map(t=>{
+          const gm=granMapping[t.id];
+          const isLaw=gm&&gm[1]&&(gm[1].includes('Art')||gm[1].includes('Lei')||gm[1].includes('CC')||gm[1].includes('CP')||gm[1].includes('CPC'));
+          return `<div class="tc${checked[t.id]?' done':''}" id="trow-${t.id}"
+            onclick="tog('${t.id}','${s.id}')"
+            style="--cc:${subjColor(s)}">
+            <div class="tc-cb${checked[t.id]?' on':''}" id="cb-${t.id}">
+              <svg width="9" height="7" viewBox="0 0 9 7" fill="none">
+                <path d="M1 3.5L3.5 6L8 1" stroke="var(--check-mark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="tc-body">
+              <div class="tc-name" id="tn-${t.id}">${t.name}</div>
+              <div class="tc-refs">
+                ${gm?`<span class="badge">Gran ${gm[0]}</span>${gm[1]?`<span class="badge${isLaw?' law':''}">${gm[1]}</span>`:``}`:``}
+                <span class="tc-done-lbl" id="tdl-${t.id}" style="color:${subjColor(s)}">✓ concluído</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="notes">
+        <div class="notes-top">
+          <span class="notes-icon">✏️</span>
+          <span class="notes-lbl">Anotações</span>
+        </div>
+        <textarea class="notes-ta" placeholder="Escreva suas anotações aqui..."
+          oninput="saveNote('${s.id}',this.value)">${notes[s.id]||''}</textarea>
+      </div>
+    </section>
+  `).join('');
+}
+
+/* GLOBAL UI */
+function updateGlobal(){
+  const p=totalPct();
+  document.getElementById('globalRing').setAttribute('stroke-dasharray',`${p*1.068} 106.8`);
+  document.getElementById('gPct').textContent=p;
+  document.getElementById('gFrac').textContent=`${done()} / ${total()}`;
+  document.getElementById('heroArc').setAttribute('stroke-dasharray',`${p*1.885} 188.5`);
+  document.getElementById('heroNum').textContent=p;
+  document.getElementById('heroPct').textContent=p+'%';
+  document.getElementById('heroCount').textContent=`${done()} de ${total()} tópicos`;
+}
+
+function updateSubject(sid){
+  const s=subjects.find(x=>x.id===sid);
+  const p=pct(sid);
+  const d=s.topics.filter(t=>checked[t.id]).length;
+  const set=(id,fn)=>{const el=document.getElementById(id);if(el)fn(el);};
+  set(`nipct-${sid}`,el=>{el.textContent=p+'%';el.style.display=p>0?'':'none';});
+  set(`sb-${sid}`,   el=>el.style.width=p+'%');
+  set(`spct-${sid}`, el=>el.textContent=p+'%');
+  set(`sdone-${sid}`,el=>el.textContent=d);
+  set(`chip-${sid}`, el=>el.textContent=p+'% concluído');
+  set(`ovp-${sid}`,  el=>el.textContent=p+'%');
+  set(`ovf-${sid}`,  el=>el.style.width=p+'%');
+  set(`pp-${sid}`,   el=>el.textContent=p+'%');
+  set(`pf-${sid}`,   el=>el.style.width=p+'%');
+  set(`pc-${sid}`,   el=>el.textContent=`${d}/${s.topics.length}`);
+}
+
+/* TOGGLE */
+function tog(tid,sid){
+  checked[tid]=!checked[tid];save();
+  const s=subjects.find(x=>x.id===sid);
+  const row=document.getElementById(`trow-${tid}`);
+  const cb=document.getElementById(`cb-${tid}`);
+  if(checked[tid]){row.classList.add('done');cb.classList.add('on');}
+  else{row.classList.remove('done');cb.classList.remove('on');}
+  updateSubject(sid);updateGlobal();
+}
+function saveNote(sid,v){notes[sid]=v;save();}
+
+/* NAVIGATION */
+let currentPage='cronograma';
+function go(id){
+  currentPage=id;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(b=>{b.classList.remove('active');});
+  document.getElementById(`page-${id}`).classList.add('active');
+  const btn=document.getElementById(`nav-${id}`);
+  if(btn)btn.classList.add('active');
+  document.getElementById('main').scrollTop=0;
+}
+
+/* INIT */
+buildNav();buildSubjects();buildCron();buildProg();updateGlobal();
+</script>
+</body>
+</html>
